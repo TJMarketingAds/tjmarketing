@@ -102,7 +102,7 @@
           <img id="file-preview-img" alt="Preview of uploaded photo">
         </div>
         <div class="upload-hint">Click the box to choose a photo — click again to change it</div>
-        <input type="file" id="photo" accept="image/*" required style="position:absolute; left:-9999px; opacity:0; width:1px; height:1px;">
+        <input type="file" id="photo" accept="image/*,.heic,.heif" required style="position:absolute; left:-9999px; opacity:0; width:1px; height:1px;">
         <input type="text" name="website" id="website-hp" style="position:absolute; left:-9999px; opacity:0; height:0;" tabindex="-1" autocomplete="off">
 
         <button type="submit" class="btn-primary submit-btn" id="submit-btn" style="margin-top:1.75rem; width:100%;">Get My Sample Ad</button>
@@ -157,29 +157,71 @@
 
   uploadBox.addEventListener('click', function () { fileInput.click(); });
 
-  fileInput.addEventListener('change', function () {
-    var file = fileInput.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function (evt) {
+  var uploadHint = document.querySelector('.upload-hint');
+  var defaultHint = uploadHint ? uploadHint.textContent : '';
+  function setHint(t, isErr) { if (!uploadHint) return; uploadHint.textContent = t; uploadHint.style.color = isErr ? '#ff8b8b' : ''; }
+
+  function isHeic(file) {
+    return /hei[cf]/i.test(file.type || '') || /\.(heic|heif)$/i.test(file.name || '');
+  }
+
+  function loadHeicLib() {
+    return new Promise(function (resolve, reject) {
+      if (window.heic2any) return resolve(window.heic2any);
+      var sc = document.createElement('script');
+      sc.src = 'heic2any.min.js';
+      sc.onload = function () { resolve(window.heic2any); };
+      sc.onerror = reject;
+      document.head.appendChild(sc);
+    });
+  }
+
+  // Draw any decodable image blob onto a canvas, shrink it, and keep it as JPEG.
+  function processBlob(blob) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(blob);
       var img = new Image();
       img.onload = function () {
         var maxDim = 1000;
         var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
         var canvas = document.createElement('canvas');
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        var ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        var dataUrl = canvas.toDataURL('image/jpeg', 0.75);
-        compressedBase64 = dataUrl.split(',')[1];
-        compressedMime = 'image/jpeg';
-        previewImg.src = dataUrl;
-        uploadBox.classList.add('has-image');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
       };
-      img.src = evt.target.result;
-    };
-    reader.readAsDataURL(file);
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+      img.src = url;
+    });
+  }
+
+  function useDataUrl(dataUrl) {
+    compressedBase64 = dataUrl.split(',')[1];
+    compressedMime = 'image/jpeg';
+    previewImg.src = dataUrl;
+    uploadBox.classList.add('has-image');
+    setHint(defaultHint, false);
+  }
+
+  function convertHeicThenProcess(file) {
+    setHint('Converting iPhone photo…', false);
+    return loadHeicLib()
+      .then(function (h) { return h({ blob: file, toType: 'image/jpeg', quality: 0.85 }); })
+      .then(function (out) { return processBlob(Array.isArray(out) ? out[0] : out); });
+  }
+
+  fileInput.addEventListener('change', function () {
+    var file = fileInput.files[0];
+    if (!file) return;
+    compressedBase64 = '';
+    var job = isHeic(file)
+      ? convertHeicThenProcess(file).catch(function () { return processBlob(file); })   // Safari can decode HEIC natively
+      : processBlob(file).catch(function () { return convertHeicThenProcess(file); }); // mislabeled HEIC fallback
+    job.then(useDataUrl).catch(function () {
+      uploadBox.classList.remove('has-image');
+      setHint("That photo couldn't be read. Try a JPG or PNG, or take a screenshot of the photo and upload that.", true);
+    });
   });
 
   var form = document.getElementById('sample-form');
