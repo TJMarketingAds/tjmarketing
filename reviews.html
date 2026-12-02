@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reviews — TJ Marketing Ads</title>
+<meta name="description" content="Real reviews from TJ Marketing Ads clients, with an average rating computed from every review submitted.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">TJ<span>Marketing</span></a>
+  <div class="nav-links">
+    <a href="services.html">Services</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="reviews.html" class="active">Reviews</a>
+    <a href="gallery.html">Ad Gallery</a>
+    <a href="try.html">Try It Yourself</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-right">
+    <a href="#" class="nav-client" data-book="client">Existing Client</a>
+    <a href="#" class="nav-book" data-book="audit">Book A Meeting</a>
+    <a href="#" class="nav-cta" data-book="audit">Get Free Audit</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="section-tag">Reviews</div>
+  <h1>What Clients Say <span style="color:var(--blue-light)">About Working With Us</span></h1>
+  <p>Every review below was submitted by a real client. The average rating updates automatically as new reviews come in.</p>
+</div>
+
+<section style="padding-top:0;">
+  <div class="section-inner">
+    <div class="rating-summary">
+      <div class="rating-big" id="rating-big">—</div>
+      <div>
+        <div class="stars" id="rating-stars" style="font-size:1.3rem;">★★★★★</div>
+        <div class="rating-meta" id="rating-count">Loading reviews…</div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:1.5rem 1.75rem;">
+      <div class="review-scroll" id="reviews-list"></div>
+      <p id="reviews-empty" style="color:var(--gray-500); font-size:0.92rem;">No reviews yet — be the first to leave one.</p>
+    </div>
+
+    <div class="add-review" style="margin-top:2.5rem; text-align:center;">
+      <a href="review.html" class="btn-secondary">Add A Review →</a>
+    </div>
+  </div>
+</section>
+
+<div class="cta-section">
+  <h2>Want Results Like These?</h2>
+  <p>Get a free audit and see what a Meta ads campaign could do for your business.</p>
+  <a href="#" class="btn-primary" data-book="audit">Get Your Free Audit</a>
+</div>
+
+<footer>
+  <div class="foot-inner" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1.5rem; align-items:center;">
+    <div>
+      <div class="nav-logo" style="margin-bottom:0.6rem;">TJ<span>Marketing</span></div>
+      <div class="foot-copy">© 2026 TJ Marketing Ads. All rights reserved.</div>
+    </div>
+    <div class="foot-social">
+      <a href="https://www.tiktok.com/@tjmarketingads" target="_blank" rel="noopener" aria-label="TikTok">🎵</a>
+      <a href="https://www.instagram.com/tj.marketingads/" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+      <a href="https://www.youtube.com/@TJMarketing" target="_blank" rel="noopener" aria-label="YouTube">▶</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  var BOOKING = { audit: "https://calendly.com/tjmarketingleads/1hour", client: "https://calendly.com/tjmarketingleads/1hour" };
+  document.querySelectorAll('[data-book]').forEach(function (el) {
+    var key = el.getAttribute('data-book');
+    if (BOOKING[key]) { el.href = BOOKING[key]; el.target = "_blank"; el.rel = "noopener"; }
+  });
+
+  var REVIEWS_API = "https://script.google.com/macros/s/AKfycbw3AwtVy7XoGNZ9kkktDBEjNXPKzjHJNnNhtwApBIEGf-16s7s7782YxjWpJoO_yBkLXQ/exec";
+  fetch(REVIEWS_API)
+    .then(function (res) { return res.json(); })
+    .then(function (reviews) {
+      var empty = document.getElementById('reviews-empty');
+      var ratingCount = document.getElementById('rating-count');
+      if (!reviews || !reviews.length) { return; }
+      empty.style.display = 'none';
+
+      var avg = reviews.reduce(function (sum, r) { return sum + (Number(r.rating) || 0); }, 0) / reviews.length;
+      document.getElementById('rating-big').textContent = avg.toFixed(1);
+      document.getElementById('rating-stars').textContent = '★★★★★'.slice(0, Math.round(avg)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(avg));
+      ratingCount.textContent = 'Average from ' + reviews.length + ' review' + (reviews.length === 1 ? '' : 's');
+
+      var list = document.getElementById('reviews-list');
+      reviews.forEach(function (r) {
+        var stars = '★★★★★'.slice(0, Math.max(0, Math.min(5, r.rating || 0)));
+        var card = document.createElement('div');
+        card.className = 'review-card';
+        var authorLine = r.business ? (r.name + ', ' + r.business) : r.name;
+        card.innerHTML = '<div class="stars">' + stars + '</div><p class="review-text"></p><div class="review-author"></div>';
+        card.querySelector('.review-text').textContent = '"' + r.review + '"';
+        card.querySelector('.review-author').textContent = '— ' + authorLine;
+        list.appendChild(card);
+      });
+    })
+    .catch(function () { document.getElementById('rating-count').textContent = 'Reviews unavailable right now'; });
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — TJ Marketing Ads</title>
+<meta name="description" content="Book a free Meta ads audit or get in touch with TJ Marketing Ads.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .contact-split { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .contact-card h3 { font-size: 1.1rem; margin-bottom: 0.6rem; }
+  .contact-card p { color: var(--gray-300); font-size: 0.93rem; margin-bottom: 1.2rem; }
+  .faq-mini { margin-top: 3rem; }
+  @media (max-width: 760px) { .contact-split { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">TJ<span>Marketing</span></a>
+  <div class="nav-links">
+    <a href="services.html">Services</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="reviews.html">Reviews</a>
+    <a href="gallery.html">Ad Gallery</a>
+    <a href="try.html">Try It Yourself</a>
+    <a href="contact.html" class="active">Contact</a>
+  </div>
+  <div class="nav-right">
+    <a href="#" class="nav-client" data-book="client">Existing Client</a>
+    <a href="#" class="nav-book" data-book="audit">Book A Meeting</a>
+    <a href="#" class="nav-cta" data-book="audit">Get Free Audit</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="section-tag">Contact</div>
+  <h1>Let's Get You <span style="color:var(--blue-light)">More Booked Jobs</span></h1>
+  <p>New here or already a client — pick the option below and we'll take it from there.</p>
+</div>
+
+<section style="padding-top:0;">
+  <div class="section-inner">
+    <div class="contact-split">
+      <div class="card contact-card">
+        <h3>New Here</h3>
+        <p>Book a free, no-pressure audit of your ad account (or current marketing) and get a clear plan to grow with Meta ads.</p>
+        <a href="#" class="btn-primary" data-book="audit">Get Your Free Audit</a>
+      </div>
+      <div class="card contact-card">
+        <h3>Existing Client</h3>
+        <p>Need to schedule a check-in, ask about your campaigns, or review your account? Book time directly.</p>
+        <a href="#" class="btn-secondary" data-book="client">Schedule A Meeting</a>
+      </div>
+    </div>
+
+    <div class="faq-mini">
+      <div class="section-tag">FAQ</div>
+      <h2 class="section-title">Quick <span>Answers</span></h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>How fast can you launch my campaign?</h3>
+          <p>Typically within about 7 days of getting access to your ad account and business info.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Do I need to already be advertising on Meta?</h3>
+          <p>No — most clients are starting from zero. We set everything up from scratch.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do leads actually reach me?</h3>
+          <p>Leads land directly on your phone through Lead Connector, so you can follow up within minutes.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Is the audit really free?</h3>
+          <p>Yes — no cost, no obligation. You'll get a clear plan either way.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1.5rem; align-items:center;">
+    <div>
+      <div class="nav-logo" style="margin-bottom:0.6rem;">TJ<span>Marketing</span></div>
+      <div class="foot-copy">© 2026 TJ Marketing Ads. All rights reserved.</div>
+    </div>
+    <div class="foot-social">
+      <a href="https://www.tiktok.com/@tjmarketingads" target="_blank" rel="noopener" aria-label="TikTok">🎵</a>
+      <a href="https://www.instagram.com/tj.marketingads/" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+      <a href="https://www.youtube.com/@TJMarketing" target="_blank" rel="noopener" aria-label="YouTube">▶</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  var BOOKING = { audit: "https://calendly.com/tjmarketingleads/1hour", client: "https://calendly.com/tjmarketingleads/1hour" };
+  document.querySelectorAll('[data-book]').forEach(function (el) {
+    var key = el.getAttribute('data-book');
+    if (BOOKING[key]) { el.href = BOOKING[key]; el.target = "_blank"; el.rel = "noopener"; }
+  });
+</script>
+</body>
+</html>

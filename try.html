@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Try It Yourself — TJ Marketing Ads</title>
+<meta name="description" content="Get a free sample Meta ad made in TJ Marketing Ads' style for your business — one per email.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .step-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1.5rem; margin: 2rem 0 3rem; }
+  .step-num { font-size: 0.85rem; font-weight: 800; color: var(--blue-light); margin-bottom: 0.6rem; }
+  .try-card { max-width: 560px; margin: 0 auto; }
+  .limit-pill { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 600; color: var(--gray-300); border: 1px solid rgba(255,255,255,0.15); padding: 0.4rem 0.85rem; border-radius: 100px; margin-bottom: 1.5rem; }
+  label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--gray-300); margin-bottom: 0.4rem; margin-top: 1.2rem; }
+  input[type=text], input[type=email], textarea { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 0.75rem 0.9rem; color: var(--white); font-family: inherit; font-size: 0.95rem; }
+  textarea { min-height: 90px; resize: vertical; }
+  input[type=file] { width: 100%; color: var(--gray-300); font-size: 0.88rem; }
+  .file-preview { margin-top: 0.75rem; max-width: 160px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15); display: none; }
+  .file-preview img { width: 100%; display: block; }
+  .status-msg { display: none; border-radius: 12px; padding: 1.2rem; margin-top: 1.5rem; font-size: 0.92rem; }
+  .status-ok { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.35); color: var(--blue-light); }
+  .status-dupe { background: rgba(245,185,66,0.12); border: 1px solid rgba(245,185,66,0.4); color: var(--gold); }
+  .status-err { background: rgba(255,80,80,0.1); border: 1px solid rgba(255,80,80,0.35); color: #ff8b8b; }
+  .submit-btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">TJ<span>Marketing</span></a>
+  <div class="nav-links">
+    <a href="services.html">Services</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="reviews.html">Reviews</a>
+    <a href="gallery.html">Ad Gallery</a>
+    <a href="try.html" class="active">Try It Yourself</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-right">
+    <a href="#" class="nav-client" data-book="client">Existing Client</a>
+    <a href="#" class="nav-book" data-book="audit">Book A Meeting</a>
+    <a href="#" class="nav-cta" data-book="audit">Get Free Audit</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="section-tag">Try It Yourself</div>
+  <h1>See Your Business As <span style="color:var(--blue-light)">A Meta Ad</span></h1>
+  <p>Tell us your location, the service you want advertised, and a few key details, upload one photo — and our AI builds a sample ad in our own style, right on this page, usually in under a minute. One free sample per email.</p>
+</div>
+
+<section style="padding-top:0;">
+  <div class="section-inner">
+    <div class="step-row">
+      <div class="card">
+        <div class="step-num">STEP 1</div>
+        <h3 style="margin-bottom:0.5rem;">Your Details</h3>
+        <p style="color:var(--gray-300); font-size:0.9rem;">Location, the service you want advertised, and any key info you want featured.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">STEP 2</div>
+        <h3 style="margin-bottom:0.5rem;">Upload A Photo</h3>
+        <p style="color:var(--gray-300); font-size:0.9rem;">One image of your work, product, or business.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">STEP 3</div>
+        <h3 style="margin-bottom:0.5rem;">Get Your Sample Ad</h3>
+        <p style="color:var(--gray-300); font-size:0.9rem;">AI builds it in our ad style right here — usually in under a minute.</p>
+      </div>
+    </div>
+
+    <div class="card try-card">
+      <div class="limit-pill">🔒 Limited to 1 free sample per email</div>
+
+      <form id="sample-form">
+        <label for="name">Your Name</label>
+        <input type="text" id="name" name="name" placeholder="e.g. Sarah M.">
+
+        <label for="email">Email *</label>
+        <input type="email" id="email" name="email" required placeholder="you@email.com">
+
+        <label for="location">Location *</label>
+        <input type="text" id="location" name="location" required placeholder="e.g. Vacaville, CA">
+
+        <label for="service">Service You Want Advertised *</label>
+        <input type="text" id="service" name="service" required placeholder="e.g. Driveway concrete coating">
+
+        <label for="info">Key Info To Include</label>
+        <textarea id="info" name="info" placeholder="e.g. Free quotes, 20+ years experience, licensed & insured"></textarea>
+
+        <label for="photo">Upload A Photo *</label>
+        <input type="file" id="photo" accept="image/*" required>
+        <input type="text" name="website" id="website-hp" style="position:absolute; left:-9999px; opacity:0; height:0;" tabindex="-1" autocomplete="off">
+        <div class="file-preview" id="file-preview"><img id="file-preview-img" alt="Preview of uploaded photo"></div>
+
+        <button type="submit" class="btn-primary submit-btn" id="submit-btn" style="margin-top:1.75rem; width:100%;">Get My Sample Ad</button>
+      </form>
+
+      <div class="status-msg status-generating" id="status-generating" style="display:none; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: var(--gray-300);">⏳ Generating your sample ad — this usually takes under a minute, hang tight…</div>
+      <div class="status-msg status-ok" id="status-ok">
+        <div style="margin-bottom:0.75rem;">✅ Here's your sample ad — also on its way to your email.</div>
+        <img id="result-image" style="width:100%; border-radius:10px; display:none;" alt="Your generated sample ad">
+      </div>
+      <div class="status-msg status-pending" id="status-pending" style="background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.35); color: var(--blue-light);">⏳ We're finishing your ad — it'll land in your email within 24–48 hours.</div>
+      <div class="status-msg status-dupe" id="status-dupe">⚠️ That email has already claimed its free sample ad. Only one per email — but you can <a href="#" data-book="audit" style="color:var(--gold); text-decoration:underline;">book a free audit</a> for the real thing.</div>
+      <div class="status-msg status-err" id="status-err">Something went wrong submitting your request. Please try again in a moment.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1.5rem; align-items:center;">
+    <div>
+      <div class="nav-logo" style="margin-bottom:0.6rem;">TJ<span>Marketing</span></div>
+      <div class="foot-copy">© 2026 TJ Marketing Ads. All rights reserved.</div>
+    </div>
+    <div class="foot-social">
+      <a href="https://www.tiktok.com/@tjmarketingads" target="_blank" rel="noopener" aria-label="TikTok">🎵</a>
+      <a href="https://www.instagram.com/tj.marketingads/" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+      <a href="https://www.youtube.com/@TJMarketing" target="_blank" rel="noopener" aria-label="YouTube">▶</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  var BOOKING = { audit: "https://calendly.com/tjmarketingleads/1hour", client: "https://calendly.com/tjmarketingleads/1hour" };
+  document.querySelectorAll('[data-book]').forEach(function (el) {
+    var key = el.getAttribute('data-book');
+    if (BOOKING[key]) { el.href = BOOKING[key]; el.target = "_blank"; el.rel = "noopener"; }
+  });
+
+  // ⚠️ Replace with your deployed Sample Ad Apps Script Web App URL (see sample-ad-setup.md)
+  var SAMPLE_AD_API = "PASTE_YOUR_SAMPLE_AD_APPS_SCRIPT_EXEC_URL_HERE";
+
+  var fileInput = document.getElementById('photo');
+  var preview = document.getElementById('file-preview');
+  var previewImg = document.getElementById('file-preview-img');
+  var compressedBase64 = '';
+  var compressedMime = 'image/jpeg';
+
+  fileInput.addEventListener('change', function () {
+    var file = fileInput.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (evt) {
+      var img = new Image();
+      img.onload = function () {
+        var maxDim = 1000;
+        var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        var canvas = document.createElement('canvas');
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+        compressedBase64 = dataUrl.split(',')[1];
+        compressedMime = 'image/jpeg';
+        previewImg.src = dataUrl;
+        preview.style.display = 'block';
+      };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  var form = document.getElementById('sample-form');
+  var submitBtn = document.getElementById('submit-btn');
+  var statusGenerating = document.getElementById('status-generating');
+  var statusOk = document.getElementById('status-ok');
+  var statusPending = document.getElementById('status-pending');
+  var statusDupe = document.getElementById('status-dupe');
+  var statusErr = document.getElementById('status-err');
+  var resultImage = document.getElementById('result-image');
+  var allStatus = [statusGenerating, statusOk, statusPending, statusDupe, statusErr];
+
+  form.addEventListener('submit', function (evt) {
+    evt.preventDefault();
+    allStatus.forEach(function (el) { el.style.display = 'none'; });
+
+    if (!compressedBase64) {
+      statusErr.textContent = 'Please upload a photo first.';
+      statusErr.style.display = 'block';
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Generating…';
+    statusGenerating.style.display = 'block';
+
+    var body = new URLSearchParams({
+      name: document.getElementById('name').value,
+      email: document.getElementById('email').value,
+      location: document.getElementById('location').value,
+      service: document.getElementById('service').value,
+      info: document.getElementById('info').value,
+      website: document.getElementById('website-hp').value, // honeypot — stays empty for real visitors
+      imageBase64: compressedBase64,
+      imageMime: compressedMime
+    });
+
+    fetch(SAMPLE_AD_API, { method: 'POST', body: body })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Get My Sample Ad';
+        statusGenerating.style.display = 'none';
+        if (data.status === 'ok') {
+          form.style.display = 'none';
+          if (data.imageUrl) { resultImage.src = data.imageUrl; resultImage.style.display = 'block'; }
+          statusOk.style.display = 'block';
+        } else if (data.status === 'pending') {
+          form.style.display = 'none';
+          statusPending.style.display = 'block';
+        } else if (data.status === 'duplicate') {
+          statusDupe.style.display = 'block';
+        } else {
+          statusErr.textContent = data.message || 'Something went wrong. Please try again.';
+          statusErr.style.display = 'block';
+        }
+      })
+      .catch(function () {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Get My Sample Ad';
+        statusGenerating.style.display = 'none';
+        statusErr.style.display = 'block';
+      });
+  });
+</script>
+</body>
+</html>

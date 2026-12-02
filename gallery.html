@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ad Gallery — TJ Marketing Ads</title>
+<meta name="description" content="Real Meta ad creatives TJ Marketing Ads has run — this is what shows up in people's feeds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .note-box { border: 1px dashed rgba(255,255,255,0.25); border-radius: 14px; padding: 1.25rem 1.5rem; color: var(--gray-300); font-size: 0.88rem; margin-top: 2rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">TJ<span>Marketing</span></a>
+  <div class="nav-links">
+    <a href="services.html">Services</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="reviews.html">Reviews</a>
+    <a href="gallery.html" class="active">Ad Gallery</a>
+    <a href="try.html">Try It Yourself</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-right">
+    <a href="#" class="nav-client" data-book="client">Existing Client</a>
+    <a href="#" class="nav-book" data-book="audit">Book A Meeting</a>
+    <a href="#" class="nav-cta" data-book="audit">Get Free Audit</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="section-tag">Ad Gallery</div>
+  <h1>This Is What Shows Up <span style="color:var(--blue-light)">In People's Feeds</span></h1>
+  <p>Real creative from campaigns we've run — the exact style and format of ad your business would get.</p>
+</div>
+
+<section style="padding-top:0;">
+  <div class="section-inner">
+    <div class="gallery-scroll">
+      <div class="gallery-item"><img src="img/ad-rhino-beforeafter.jpg" alt="Rhino Concrete Coatings before and after garage floor ad"><div class="tag">Rhino Concrete — Before/After</div></div>
+      <div class="gallery-item"><img src="img/ad-rhino-52reviews.jpg" alt="Rhino Concrete Coatings 52 reviews ad"><div class="tag">Rhino Concrete — Social Proof</div></div>
+      <div class="gallery-item"><img src="img/ad-rhino-team.jpg" alt="Rhino Concrete Coatings meet the team ad"><div class="tag">Rhino Concrete — Meet The Team</div></div>
+      <div class="gallery-item"><img src="img/ad-acacia-plumbing.jpg" alt="Acacia M&E plumbing problem ad"><div class="tag">Acacia M&amp;E — Plumbing</div></div>
+      <div class="gallery-item"><img src="img/ad-acacia-72degrees.jpg" alt="Acacia M&E sleep at 72 degrees ad"><div class="tag">Acacia M&amp;E — HVAC</div></div>
+      <div class="gallery-item"><img src="img/ad-kool-fabrics-review.jpg" alt="Kool Fabrics Boutique 5 star review ad"><div class="tag">Kool Fabrics — Review Highlight</div></div>
+      <div class="gallery-item"><img src="img/ad-kool-fabrics-quilting.jpg" alt="Kool Fabrics Boutique quilting cotton pricing ad"><div class="tag">Kool Fabrics — Product Pricing</div></div>
+      <div class="gallery-item"><img src="img/ad-swedish-credentials.jpg" alt="Swedish Wallpaper Installation credentials ad"><div class="tag">Swedish Wallpaper — Credentials</div></div>
+      <div class="gallery-item"><img src="img/ad-swedish-outdatedwalls.jpg" alt="Swedish Wallpaper Installation outdated walls ad"><div class="tag">Swedish Wallpaper — Before/After</div></div>
+    </div>
+    <div class="note-box">Real creative from real client campaigns — Rhino Concrete Coatings, Acacia M&amp;E, Kool Fabrics Boutique, and Swedish Wallpaper Installation.</div>
+  </div>
+</section>
+
+<div class="cta-section">
+  <h2>Want Ads Like These Running For You?</h2>
+  <p>Get a free audit and a custom creative plan for your business.</p>
+  <a href="#" class="btn-primary" data-book="audit">Get Your Free Audit</a>
+</div>
+
+<footer>
+  <div class="foot-inner" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1.5rem; align-items:center;">
+    <div>
+      <div class="nav-logo" style="margin-bottom:0.6rem;">TJ<span>Marketing</span></div>
+      <div class="foot-copy">© 2026 TJ Marketing Ads. All rights reserved.</div>
+    </div>
+    <div class="foot-social">
+      <a href="https://www.tiktok.com/@tjmarketingads" target="_blank" rel="noopener" aria-label="TikTok">🎵</a>
+      <a href="https://www.instagram.com/tj.marketingads/" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+      <a href="https://www.youtube.com/@TJMarketing" target="_blank" rel="noopener" aria-label="YouTube">▶</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  var BOOKING = { audit: "https://calendly.com/tjmarketingleads/1hour", client: "https://calendly.com/tjmarketingleads/1hour" };
+  document.querySelectorAll('[data-book]').forEach(function (el) {
+    var key = el.getAttribute('data-book');
+    if (BOOKING[key]) { el.href = BOOKING[key]; el.target = "_blank"; el.rel = "noopener"; }
+  });
+</script>
+</body>
+</html>
