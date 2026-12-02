@@ -27,8 +27,11 @@
   .highlight-card a { font-size: 0.85rem; font-weight: 700; color: var(--blue-light); }
   .icon-box { width: 46px; height: 46px; border-radius: 12px; background: rgba(59,130,246,0.15); display: flex; align-items: center; justify-content: center; margin-bottom: 1.2rem; font-size: 1.3rem; }
 
-  .mini-review-row { display: flex; gap: 1.2rem; overflow-x: auto; padding-bottom: 0.5rem; }
-  .mini-review { min-width: 260px; }
+  .mini-review-row { display: flex; gap: 1.2rem; overflow-x: auto; padding-bottom: 0.5rem; align-items: stretch; }
+  .mini-review { flex: 0 0 290px; width: 290px; min-height: 230px; display: flex; flex-direction: column; }
+  .mini-review .review-text { flex: 1; margin: 0.6rem 0 0.9rem; color: var(--gray-100); line-height: 1.6; }
+  .mini-review .review-author { font-size: 0.85rem; color: var(--gray-500); }
+  .mini-review .read-more { display: inline-block; margin-top: 0.75rem; font-size: 0.85rem; font-weight: 700; color: var(--blue-light); }
   .price-mini-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 1.2rem; }
   .gallery-strip { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 0.5rem; }
   .gallery-strip .gallery-item { min-width: 170px; max-width: 170px; flex-shrink: 0; }
@@ -39,6 +42,7 @@
 <nav>
   <a href="index.html" class="nav-logo">TJ<span>Marketing</span></a>
   <div class="nav-links">
+    <a href="index.html" class="active">Home</a>
     <a href="services.html">Services</a>
     <a href="pricing.html">Pricing</a>
     <a href="reviews.html">Reviews</a>
@@ -241,18 +245,25 @@
       document.getElementById('home-rating-count').textContent = 'from ' + reviews.length + ' review' + (reviews.length === 1 ? '' : 's');
 
       var list = document.getElementById('home-reviews-list');
+      var WORD_LIMIT = 22;
       reviews.slice(0, 6).forEach(function (r) {
         var stars = '★★★★★'.slice(0, Math.max(0, Math.min(5, r.rating || 0)));
         var authorLine = r.business ? (r.name + ', ' + r.business) : r.name;
+        var words = String(r.review || '').trim().split(/\s+/);
+        var cut = words.length > WORD_LIMIT;
+        var text = cut ? words.slice(0, WORD_LIMIT).join(' ').replace(/[,.;:!?]+$/, '') + '…' : words.join(' ');
         var card = document.createElement('div');
         card.className = 'card mini-review';
-        card.innerHTML = '<div class="stars">' + stars + '</div><p class="review-text"></p><div class="review-author"></div>';
-        card.querySelector('.review-text').textContent = '"' + r.review + '"';
+        card.innerHTML = '<div class="stars"></div><p class="review-text"></p><div class="review-author"></div>' +
+          '<a class="read-more" href="reviews.html">' + (cut ? 'Read more →' : 'See all reviews →') + '</a>';
+        card.querySelector('.stars').textContent = stars;
+        card.querySelector('.review-text').textContent = '"' + text + (cut ? '' : '"');
         card.querySelector('.review-author').textContent = '— ' + authorLine;
         list.appendChild(card);
       });
     })
     .catch(function () { document.getElementById('home-rating-count').textContent = 'Reviews unavailable'; });
 </script>
+<script src="nav.js"></script>
 </body>
 </html>
