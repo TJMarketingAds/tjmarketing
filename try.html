@@ -23,6 +23,23 @@
   .upload-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
   .upload-box.has-image .plus-sign, .upload-box.has-image .plus-label { display: none; }
   .upload-box.has-image img { display: block; }
+  .upload-box img { transition: filter 0.4s, transform 0.4s; }
+  .upload-box.busy { cursor: default; pointer-events: none; transform: none; }
+  .upload-box.busy img { filter: blur(10px) brightness(0.55); transform: scale(1.1); }
+  .load-overlay { position: absolute; inset: 0; z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 0.55rem; }
+  .upload-box.busy .load-overlay { display: flex; }
+  .ring-wrap { position: relative; width: 112px; height: 112px; }
+  .ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: rgba(255,255,255,0.18); stroke-width: 7; }
+  .ring-bar { fill: none; stroke: url(#ringGrad); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.3s linear; }
+  .ring-spin { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid transparent; border-top-color: rgba(126,176,255,0.9); animation: ringspin 1.1s linear infinite; }
+  @keyframes ringspin { to { transform: rotate(360deg); } }
+  .ring-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; color: var(--white); }
+  .load-label { font-size: 0.8rem; font-weight: 600; color: var(--gray-100); text-align: center; padding: 0 0.75rem; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
+  .upload-box.result { width: 100%; max-width: 340px; height: auto; aspect-ratio: 3 / 4; border: 2px solid var(--blue-light); background: #0a1530; cursor: default; pointer-events: auto; transform: none; box-shadow: 0 18px 50px rgba(8,102,255,0.35); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .upload-box.result img, .upload-box.result .load-overlay { display: none !important; }
+  .upload-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  .upload-box .shield { position: absolute; inset: 0; z-index: 3; }
   .upload-hint { font-size: 0.8rem; color: var(--gray-300); margin-top: 0.6rem; text-align: center; }
   .status-msg { display: none; border-radius: 12px; padding: 1.2rem; margin-top: 1.5rem; font-size: 0.92rem; }
   .status-ok { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.35); color: var(--blue-light); }
@@ -53,7 +70,7 @@
 <div class="page-hero">
   <div class="section-tag">Try It Yourself</div>
   <h1>See Your Business As <span style="color:var(--blue-light)">A Meta Ad</span></h1>
-  <p>Tell us your location, the service you want advertised, and a few key details, upload one photo — and our AI builds a sample ad in our own style, right on this page, usually in under a minute. One free sample per email.</p>
+  <p>Tell us your location, the service you want advertised, and a few key details, upload one photo — and our AI builds a sample ad in our own style, right on this page, usually in 1–3 minutes. One free sample per email.</p>
 </div>
 
 <section style="padding-top:0;">
@@ -72,7 +89,7 @@
       <div class="card">
         <div class="step-num">STEP 3</div>
         <h3 style="margin-bottom:0.5rem;">Get Your Sample Ad</h3>
-        <p style="color:var(--gray-300); font-size:0.9rem;">AI builds it in our ad style right here — usually in under a minute.</p>
+        <p style="color:var(--gray-300); font-size:0.9rem;">AI builds it in our ad style right here — usually in 1–3 minutes.</p>
       </div>
     </div>
 
@@ -102,7 +119,16 @@
         <div class="upload-box" id="upload-box">
           <span class="plus-sign">+</span>
           <span class="plus-label">Upload Photo</span>
-          <img id="file-preview-img" alt="Preview of uploaded photo">
+          <img id="file-preview-img" alt="Preview of uploaded photo" draggable="false">
+          <div class="load-overlay">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 120 120"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7eb0ff"/><stop offset="100%" stop-color="#0866ff"/></linearGradient></defs>
+                <circle class="ring-track" cx="60" cy="60" r="52"/><circle class="ring-bar" id="ring-bar" cx="60" cy="60" r="52"/></svg>
+              <div class="ring-spin"></div>
+              <div class="ring-pct" id="ring-pct">0%</div>
+            </div>
+            <div class="load-label" id="load-label">Building your ad…</div>
+          </div>
         </div>
         <div class="upload-hint">Click the box to choose a photo — click again to change it</div>
         <div id="upload-debug" style="font-size:0.7rem; color:var(--gray-500); text-align:center; margin-top:0.35rem; word-break:break-word;"></div>
@@ -112,10 +138,9 @@
         <button type="submit" class="btn-primary submit-btn" id="submit-btn" style="margin-top:1.75rem; width:100%;">Get My Sample Ad</button>
       </form>
 
-      <div class="status-msg status-generating" id="status-generating" style="display:none; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: var(--gray-300);">⏳ Generating your sample ad — this usually takes under a minute, hang tight…</div>
+      <div class="status-msg status-generating" id="status-generating" style="display:none; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: var(--gray-300);">⏳ Usually takes 1–3 minutes — keep this page open.</div>
       <div class="status-msg status-ok" id="status-ok">
-        <div style="margin-bottom:0.75rem;">✅ Here's your sample ad — also on its way to your email.</div>
-        <img id="result-image" style="width:100%; border-radius:10px; display:none;" alt="Your generated sample ad">
+        <div>✅ Here's your sample ad! Want ads like this running for your business? <a href="#" data-book="audit" style="color:var(--blue-light); font-weight:700; text-decoration:underline;">Book a free meeting</a>.</div>
       </div>
       <div class="status-msg status-pending" id="status-pending" style="background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.35); color: var(--blue-light);">⏳ We're finishing your ad — it'll land in your email within 24–48 hours.</div>
       <div class="status-msg status-dupe" id="status-dupe">⚠️ That email has already claimed its free sample ad. Only one per email — but you can <a href="#" data-book="audit" style="color:var(--gold); text-decoration:underline;">book a free meeting</a> for the real thing.</div>
@@ -159,7 +184,13 @@
   var compressedBase64 = '';
   var compressedMime = 'image/jpeg';
 
-  uploadBox.addEventListener('click', function () { fileInput.click(); });
+  uploadBox.addEventListener('click', function () {
+    if (uploadBox.classList.contains('busy') || uploadBox.classList.contains('result')) return;
+    fileInput.click();
+  });
+  ['contextmenu', 'dragstart'].forEach(function (ev) {
+    uploadBox.addEventListener(ev, function (e) { if (uploadBox.classList.contains('result')) e.preventDefault(); });
+  });
 
   var uploadHint = document.querySelector('.upload-hint');
   var defaultHint = uploadHint ? uploadHint.textContent : '';
@@ -255,8 +286,107 @@
   var statusPending = document.getElementById('status-pending');
   var statusDupe = document.getElementById('status-dupe');
   var statusErr = document.getElementById('status-err');
-  var resultImage = document.getElementById('result-image');
   var allStatus = [statusGenerating, statusOk, statusPending, statusDupe, statusErr];
+
+  // ---- progress ring ----
+  var ringBar = document.getElementById('ring-bar');
+  var ringPct = document.getElementById('ring-pct');
+  var loadLabel = document.getElementById('load-label');
+  var CIRC = 2 * Math.PI * 52;
+  ringBar.style.strokeDasharray = CIRC;
+  function setPct(p) { ringBar.style.strokeDashoffset = CIRC * (1 - p / 100); ringPct.textContent = Math.floor(p) + '%'; }
+  var progTimer = null;
+  var LABELS = [[0, 'Uploading your photo…'], [8, 'Writing your headline…'], [30, 'Designing the layout…'], [60, 'Adding finishing touches…'], [85, 'Almost there…']];
+  function startProgress() {
+    var t0 = Date.now(); setPct(0);
+    progTimer = setInterval(function () {
+      var sec = (Date.now() - t0) / 1000;
+      var p = Math.min(96, 96 * (1 - Math.exp(-sec / 65))); // eases toward 96% while we wait
+      setPct(p);
+      for (var i = LABELS.length - 1; i >= 0; i--) if (p >= LABELS[i][0]) { loadLabel.textContent = LABELS[i][1]; break; }
+    }, 200);
+  }
+  function stopProgress() { clearInterval(progTimer); }
+
+  function lockForm(on) {
+    form.querySelectorAll('input, textarea, button').forEach(function (el) { el.disabled = on; });
+  }
+
+  function resetAfterError(msg) {
+    stopProgress();
+    uploadBox.classList.remove('busy');
+    lockForm(false);
+    submitBtn.textContent = 'Get My Sample Ad';
+    statusGenerating.style.display = 'none';
+    if (msg) { statusErr.textContent = msg; statusErr.style.display = 'block'; }
+  }
+
+  // Draw the finished ad on a canvas with a watermark baked into the pixels.
+  function showResult(dataUrl) {
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      var ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      var fs = Math.round(c.width / 16);
+      ctx.save();
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate(-Math.PI / 6);
+      ctx.font = '800 ' + fs + 'px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+      ctx.lineWidth = Math.max(1, fs / 24);
+      var stepY = fs * 3.2, span = Math.max(c.width, c.height);
+      for (var y = -span; y <= span; y += stepY) {
+        ctx.strokeText('SAMPLE · TJ MARKETING ADS', 0, y);
+        ctx.fillText('SAMPLE · TJ MARKETING ADS', 0, y);
+      }
+      ctx.restore();
+      uploadBox.querySelectorAll('canvas, .shield').forEach(function (n) { n.remove(); });
+      uploadBox.appendChild(c);
+      var shield = document.createElement('div'); shield.className = 'shield'; uploadBox.appendChild(shield);
+      uploadBox.classList.remove('busy');
+      uploadBox.classList.add('result');
+      // hide the rest of the form so the ad is the focus
+      Array.prototype.forEach.call(form.children, function (el) { if (el !== uploadBox) el.style.display = 'none'; });
+      statusGenerating.style.display = 'none';
+      statusOk.style.display = 'block';
+      uploadBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    img.src = dataUrl;
+  }
+
+  function pollJob(token, t0) {
+    if (Date.now() - t0 > 12 * 60 * 1000) {
+      stopProgress();
+      uploadBox.classList.remove('busy');
+      statusGenerating.style.display = 'none';
+      statusPending.textContent = '⏳ Your ad is taking longer than usual — we’ll reach out at your email when it’s ready.';
+      statusPending.style.display = 'block';
+      return;
+    }
+    fetch(SAMPLE_AD_API + '?token=' + encodeURIComponent(token))
+      .then(function (res) { return res.json(); })
+      .then(function (d) {
+        if (d.status === 'done' && d.image) {
+          stopProgress(); setPct(100); loadLabel.textContent = 'Done!';
+          setTimeout(function () { showResult(d.image); }, 450);
+        } else if (d.status === 'failed') {
+          stopProgress();
+          uploadBox.classList.remove('busy');
+          statusGenerating.style.display = 'none';
+          statusPending.textContent = '⏳ ' + (d.message || 'We’ll reach out at your email shortly.');
+          statusPending.style.display = 'block';
+        } else if (d.status === 'error') {
+          resetAfterError(d.message || 'Something went wrong. Please try again.');
+        } else {
+          setTimeout(function () { pollJob(token, t0); }, 4000);
+        }
+      })
+      .catch(function () { setTimeout(function () { pollJob(token, t0); }, 5000); });
+  }
 
   form.addEventListener('submit', function (evt) {
     evt.preventDefault();
@@ -267,10 +397,6 @@
       statusErr.style.display = 'block';
       return;
     }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Generating…';
-    statusGenerating.style.display = 'block';
 
     var body = new URLSearchParams({
       business: document.getElementById('business').value,
@@ -284,32 +410,32 @@
       imageMime: compressedMime
     });
 
+    lockForm(true);
+    submitBtn.textContent = 'Generating…';
+    uploadBox.classList.add('busy');
+    uploadBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    statusGenerating.style.display = 'block';
+    startProgress();
+
     fetch(SAMPLE_AD_API, { method: 'POST', body: body })
       .then(function (res) { return res.json(); })
       .then(function (data) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Get My Sample Ad';
-        statusGenerating.style.display = 'none';
-        if (data.status === 'ok') {
-          form.style.display = 'none';
-          if (data.imageUrl) { resultImage.src = data.imageUrl; resultImage.style.display = 'block'; }
-          statusOk.style.display = 'block';
-        } else if (data.status === 'pending') {
-          form.style.display = 'none';
-          statusPending.style.display = 'block';
+        if (data.status === 'started' && data.token) {
+          pollJob(data.token, Date.now());
         } else if (data.status === 'duplicate') {
+          resetAfterError('');
           statusDupe.style.display = 'block';
+        } else if (data.status === 'failed') {
+          stopProgress();
+          uploadBox.classList.remove('busy');
+          statusGenerating.style.display = 'none';
+          statusPending.textContent = '⏳ ' + (data.message || 'We’ll reach out at your email shortly.');
+          statusPending.style.display = 'block';
         } else {
-          statusErr.textContent = data.message || 'Something went wrong. Please try again.';
-          statusErr.style.display = 'block';
+          resetAfterError(data.message || 'Something went wrong. Please try again.');
         }
       })
-      .catch(function () {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Get My Sample Ad';
-        statusGenerating.style.display = 'none';
-        statusErr.style.display = 'block';
-      });
+      .catch(function () { resetAfterError('Something went wrong submitting your request. Please try again in a moment.'); });
   });
 </script>
 <script src="nav.js"></script>
