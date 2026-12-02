@@ -112,8 +112,12 @@
         <label for="service">Service You Want Advertised *</label>
         <input type="text" id="service" name="service" required placeholder="e.g. Garage floor epoxy coating">
 
+        <label for="colors">Business Colors</label>
+        <input type="text" id="colors" name="colors" placeholder="e.g. Navy blue and gold">
+
         <label for="info">Key Info To Include</label>
         <textarea id="info" name="info" placeholder="e.g. Free quotes, 20+ years experience, licensed & insured"></textarea>
+        <div style="font-size:0.78rem; color:var(--gray-500); margin-top:0.4rem;">The more you tell us about your business, the better your ad will be.</div>
 
         <label for="photo">Upload A Photo *</label>
         <div class="upload-box" id="upload-box">
@@ -335,10 +339,10 @@
       ctx.rotate(-Math.PI / 6);
       ctx.font = '800 ' + fs + 'px Inter, Arial, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.07)';
       ctx.lineWidth = Math.max(1, fs / 24);
-      var stepY = fs * 3.2, span = Math.max(c.width, c.height);
+      var stepY = fs * 6.5, span = Math.max(c.width, c.height) * 0.75;
       for (var y = -span; y <= span; y += stepY) {
         ctx.strokeText('SAMPLE · TJ MARKETING ADS', 0, y);
         ctx.fillText('SAMPLE · TJ MARKETING ADS', 0, y);
@@ -400,6 +404,7 @@
 
     var body = new URLSearchParams({
       business: document.getElementById('business').value,
+      colors: document.getElementById('colors').value,
       name: document.getElementById('name').value,
       email: document.getElementById('email').value,
       location: document.getElementById('location').value,
