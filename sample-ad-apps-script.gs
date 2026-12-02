@@ -26,12 +26,10 @@ function hfAuthHeader_() {
   return 'Key ' + key;
 }
 
-// TODO: confirm this exact submit path for "marketing_studio_image" from the
-// model's own page in the Higgsfield Console (console.higgsfield.ai) — the
-// pattern below follows the documented Soul v2 example but each model's path
-// is shown on its own page and may differ.
+// Marketing Studio Image — confirmed from open.higgsfield.ai API reference.
+// Edit mode: pass the visitor's photo in image_urls with enhance_prompt false.
 var HF_BASE = 'https://api.higgsfield.ai';
-var HF_SUBMIT_PATH = '/higgsfield-ai/marketing-studio-image/v1'; // <- verify in Console
+var HF_SUBMIT_PATH = '/marketing-studio/image';
 var HF_UPLOAD_URL_ENDPOINT = HF_BASE + '/files/generate-upload-url';
 
 function getSheet_() {
@@ -39,7 +37,7 @@ function getSheet_() {
   var sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);
-    sheet.appendRow(['Timestamp', 'Email', 'Name', 'Location', 'Service', 'Info', 'SourceImageURL', 'GeneratedAdURL', 'Status']);
+    sheet.appendRow(['Timestamp', 'Email', 'Name', 'Location', 'Service', 'Info', 'SourceImageURL', 'GeneratedAdURL', 'Status', 'Business']);
   }
   return sheet;
 }
@@ -91,11 +89,14 @@ function uploadToHiggsfield_(blob) {
   return uploadData.public_url;
 }
 
-function buildPrompt_(location, service, info) {
-  return 'Create a polished Meta (Facebook/Instagram) feed ad image for a local service business. ' +
-    'Service: ' + service + '. Location: ' + location + '. ' +
-    (info ? 'Key details to reflect: ' + info + '. ' : '') +
-    'Clean bold headline text, high-contrast, mobile-feed-ready, professional local-services ad style.';
+function buildPrompt_(business, location, service, info) {
+  return 'Turn this photo into a polished Facebook/Instagram feed ad for a local service business. ' +
+    'Keep the real photo as the main visual. ' +
+    (business ? 'Show the business name "' + business + '" clearly as the brand. ' : '') +
+    'Add a short bold headline about "' + service + '", ' +
+    'a small location line "' + location + '", and a clear call-to-action button like "Get A Free Quote". ' +
+    (info ? 'Work in these selling points as short text: ' + info + '. ' : '') +
+    'Clean, high-contrast, mobile-friendly layout, professional local-services ad style, all text spelled correctly.';
 }
 
 function submitHiggsfieldJob_(publicImageUrl, prompt) {
@@ -105,8 +106,10 @@ function submitHiggsfieldJob_(publicImageUrl, prompt) {
     headers: { Authorization: hfAuthHeader_(), 'Idempotency-Key': Utilities.getUuid() },
     payload: JSON.stringify({
       prompt: prompt,
-      aspect_ratio: '4:5',
-      medias: [{ role: 'image', value: publicImageUrl }]
+      image_urls: [publicImageUrl],
+      resolution: '1k',
+      aspect_ratio: '3:4',
+      enhance_prompt: false
     }),
     muteHttpExceptions: true
   });
@@ -137,6 +140,7 @@ function doPost(e) {
     if (p.website) return jsonOut_({ status: 'ok' }); // silently pretend success, do nothing
 
     var email = normalizeEmail_(p.email);
+    var business = p.business || '';
     var name = p.name || '';
     var location = p.location || '';
     var service = p.service || '';
@@ -171,7 +175,7 @@ function doPost(e) {
 
     // Log the request immediately (status: generating) so nothing is lost even if generation fails
     var rowIndex = sheet.getLastRow() + 1;
-    sheet.appendRow([new Date(), email, name, location, service, info, sourceImageUrl, '', 'generating']);
+    sheet.appendRow([new Date(), email, name, location, service, info, sourceImageUrl, '', 'generating', business]);
 
     var generatedAdUrl = '';
     var finalStatus = 'generating';
@@ -179,7 +183,7 @@ function doPost(e) {
 
     try {
       var publicUrl = uploadToHiggsfield_(sourceBlob);
-      var prompt = buildPrompt_(location, service, info);
+      var prompt = buildPrompt_(business, location, service, info);
       var submitData = submitHiggsfieldJob_(publicUrl, prompt);
       var result = pollHiggsfieldJob_(submitData.status_url);
       generatedAdUrl = result.images && result.images[0] && result.images[0].url;
@@ -205,8 +209,8 @@ function doPost(e) {
     try {
       MailApp.sendEmail({
         to: NOTIFY_EMAIL,
-        subject: (finalStatus === 'done' ? 'Sample ad auto-generated — ' : 'Sample ad needs manual follow-up — ') + (name || email),
-        body: 'Email: ' + email + '\nLocation: ' + location + '\nService: ' + service + '\nInfo: ' + info + '\n' +
+        subject: (finalStatus === 'done' ? 'Sample ad auto-generated — ' : 'Sample ad needs manual follow-up — ') + (business || name || email),
+        body: 'Business: ' + business + '\nName: ' + name + '\nEmail: ' + email + '\nLocation: ' + location + '\nService: ' + service + '\nInfo: ' + info + '\n' +
           'Source photo: ' + sourceImageUrl + '\n' +
           (finalStatus === 'done' ? 'Generated ad: ' + generatedAdUrl : 'Generation failed (' + errorMessage + ') — please build and send this one manually.')
       });

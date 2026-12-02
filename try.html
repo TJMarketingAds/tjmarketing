@@ -80,6 +80,9 @@
       <div class="limit-pill">🔒 Limited to 1 free sample per email</div>
 
       <form id="sample-form">
+        <label for="business">Business Name *</label>
+        <input type="text" id="business" name="business" required placeholder="e.g. Rhino Concrete Coatings">
+
         <label for="name">Your Name</label>
         <input type="text" id="name" name="name" placeholder="e.g. Sarah M.">
 
@@ -102,6 +105,7 @@
           <img id="file-preview-img" alt="Preview of uploaded photo">
         </div>
         <div class="upload-hint">Click the box to choose a photo — click again to change it</div>
+        <div id="upload-debug" style="font-size:0.7rem; color:var(--gray-500); text-align:center; margin-top:0.35rem; word-break:break-word;"></div>
         <input type="file" id="photo" accept="image/*,.heic,.heif" required style="position:absolute; left:-9999px; opacity:0; width:1px; height:1px;">
         <input type="text" name="website" id="website-hp" style="position:absolute; left:-9999px; opacity:0; height:0;" tabindex="-1" autocomplete="off">
 
@@ -177,16 +181,20 @@
   }
 
   // Newer converter first (handles current iPhone photos), older one as backup.
+  var convErrors = [];
+  function noteErr(stage) { return function (e) { convErrors.push(stage + ': ' + ((e && (e.message || e.code)) || e)); throw e; }; }
+
   function heicToJpeg(file) {
     return loadScript('heic-to.js', 'HeicTo')
       .then(function (H) {
         var fn = (typeof H === 'function') ? H : (H.heicTo || H.HeicTo);
         return fn({ blob: file, type: 'image/jpeg', quality: 0.85 });
       })
+      .catch(noteErr('heic-to'))
       .catch(function () {
         return loadScript('heic2any.min.js', 'heic2any').then(function (h) {
           return h({ blob: file, toType: 'image/jpeg', quality: 0.85 });
-        }).then(function (out) { return Array.isArray(out) ? out[0] : out; });
+        }).then(function (out) { return Array.isArray(out) ? out[0] : out; }).catch(noteErr('heic2any'));
       });
   }
 
@@ -227,12 +235,16 @@
     var file = fileInput.files[0];
     if (!file) return;
     compressedBase64 = '';
+    convErrors = [];
     var job = isHeic(file)
       ? convertHeicThenProcess(file).catch(function () { return processBlob(file); })   // Safari can decode HEIC natively
       : processBlob(file).catch(function () { return convertHeicThenProcess(file); }); // mislabeled HEIC fallback
-    job.then(useDataUrl).catch(function () {
+    job.then(useDataUrl).catch(function (e) {
       uploadBox.classList.remove('has-image');
       setHint("That photo couldn't be read. Try a JPG or PNG, or take a screenshot of the photo and upload that.", true);
+      var d = document.getElementById('upload-debug');
+      if (d) d.textContent = 'Details (v3): ' + file.name + ' · ' + (file.type || 'no type') + ' · ' +
+        Math.round(file.size / 1024) + 'KB · ' + (convErrors.join(' | ') || ((e && e.message) || 'decode failed'));
     });
   });
 
@@ -261,6 +273,7 @@
     statusGenerating.style.display = 'block';
 
     var body = new URLSearchParams({
+      business: document.getElementById('business').value,
       name: document.getElementById('name').value,
       email: document.getElementById('email').value,
       location: document.getElementById('location').value,
