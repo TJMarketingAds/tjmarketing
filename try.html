@@ -114,11 +114,8 @@
         <label for="colors">Business Colors</label>
         <input type="text" id="colors" name="colors" placeholder="e.g. Navy blue and gold">
 
-        <label for="focus">What Should Your Ad Focus On? *</label>
-        <textarea id="focus" name="focus" required rows="3" style="min-height:0; resize:none;" placeholder="e.g. My Reviews, My Local Area, My Services, My Service/Product in the Image"></textarea>
-
-        <label for="info">1–2 Key Info About Your Business</label>
-        <textarea id="info" name="info" placeholder="e.g. 20% off, free quotes, 10+ years experience, 50+ 5-star reviews"></textarea>
+        <label for="info">1–3 Key Info About Your Business</label>
+        <textarea id="info" name="info" placeholder="e.g. 20% off, free quotes, 10+ years experience, 50+ 5-star reviews, licensed &amp; insured, certified installer"></textarea>
 
         <label for="photo">Upload A Photo *</label>
         <div class="upload-box" id="upload-box">
@@ -407,7 +404,6 @@
     var body = new URLSearchParams({
       business: document.getElementById('business').value,
       colors: document.getElementById('colors').value,
-      focus: document.getElementById('focus').value,
       email: document.getElementById('email').value,
       location: document.getElementById('location').value,
       service: document.getElementById('service').value,
