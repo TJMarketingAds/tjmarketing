@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Try It Yourself — TJ Marketing Ads</title>
+<meta name="description" content="Get a free sample Meta ad made in TJ Marketing Ads' style for your business — one per email.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .step-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1.5rem; margin: 2rem 0 3rem; }
+  .step-num { font-size: 0.85rem; font-weight: 800; color: var(--blue-light); margin-bottom: 0.6rem; }
+  .try-card { max-width: 560px; margin: 0 auto; }
+  .limit-pill { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 600; color: var(--gray-300); border: 1px solid rgba(255,255,255,0.15); padding: 0.4rem 0.85rem; border-radius: 100px; margin-bottom: 1.5rem; }
+  label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--gray-300); margin-bottom: 0.4rem; margin-top: 1.2rem; }
+  select { width: 100%; background: rgba(255,255,255,0.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b4c0e0' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 0.9rem center; border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 0.75rem 2.2rem 0.75rem 0.9rem; color: var(--white); font-family: inherit; font-size: 0.95rem; -webkit-appearance: none; appearance: none; }
+  select option { color: #0a1530; }
+  input[type=text], input[type=email], textarea { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 0.75rem 0.9rem; color: var(--white); font-family: inherit; font-size: 0.95rem; }
+  textarea { min-height: 90px; resize: vertical; }
+  .upload-box { width: 220px; height: 220px; border-radius: 18px; border: 2px dashed rgba(126,176,255,0.8); background: rgba(126,176,255,0.18); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; cursor: pointer; margin: 0.6rem auto 0; overflow: hidden; position: relative; transition: border-color 0.2s, background 0.2s, transform 0.15s; }
+  .upload-box:hover { border-color: var(--blue-light); background: rgba(126,176,255,0.2); transform: translateY(-2px); }
+  .upload-box .plus-sign { font-size: 3.4rem; font-weight: 300; color: var(--white); line-height: 1; }
+  .upload-box .plus-label { font-size: 0.85rem; font-weight: 600; color: var(--gray-100); }
+  .upload-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .upload-box.has-image .plus-sign, .upload-box.has-image .plus-label { display: none; }
+  .upload-box.has-image img { display: block; }
+  .upload-box img { transition: filter 0.4s, transform 0.4s; }
+  .upload-box.busy { cursor: default; pointer-events: none; transform: none; }
+  .upload-box.busy img { filter: blur(10px) brightness(0.55); transform: scale(1.1); }
+  .load-overlay { position: absolute; inset: 0; z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 0.55rem; }
+  .upload-box.busy .load-overlay { display: flex; }
+  .ring-wrap { position: relative; width: 112px; height: 112px; }
+  .ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: rgba(255,255,255,0.18); stroke-width: 7; }
+  .ring-bar { fill: none; stroke: url(#ringGrad); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.3s linear; }
+  .ring-spin { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid transparent; border-top-color: rgba(126,176,255,0.9); animation: ringspin 1.1s linear infinite; }
+  @keyframes ringspin { to { transform: rotate(360deg); } }
+  .ring-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; color: var(--white); }
+  .load-label { font-size: 0.8rem; font-weight: 600; color: var(--gray-100); text-align: center; padding: 0 0.75rem; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
+  .upload-box.result { width: 100%; max-width: 340px; height: auto; aspect-ratio: 3 / 4; border: 2px solid var(--blue-light); background: #0a1530; cursor: default; pointer-events: auto; transform: none; box-shadow: 0 18px 50px rgba(8,102,255,0.35); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .upload-box.result img, .upload-box.result .load-overlay { display: none !important; }
+  .upload-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  .upload-box .shield { position: absolute; inset: 0; z-index: 3; }
+  .upload-hint { font-size: 0.8rem; color: var(--gray-300); margin-top: 0.6rem; text-align: center; }
+  .status-msg { display: none; border-radius: 12px; padding: 1.2rem; margin-top: 1.5rem; font-size: 0.92rem; }
+  .status-ok { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.35); color: var(--blue-light); }
+  .status-dupe { background: rgba(245,185,66,0.12); border: 1px solid rgba(245,185,66,0.4); color: var(--gold); }
+  .status-err { background: rgba(255,80,80,0.1); border: 1px solid rgba(255,80,80,0.35); color: #ff8b8b; }
+  .submit-btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">TJ<span>Marketing</span></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="services.html">Services</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="reviews.html">Reviews</a>
+    <a href="gallery.html">Ad Gallery</a>
+    <a href="try.html" class="active">Try It Yourself</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-right">
+    <a href="#" class="nav-client" data-book="client">Existing Client</a>
+    <a href="#" class="nav-cta" data-book="audit">Book A Free Meeting</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="section-tag">Try It Yourself</div>
+  <h1>See Your Business As <span style="color:var(--blue-light)">A Meta Ad</span></h1>
+  <p>Tell us your location, the service you want advertised, and a few key details, upload one photo — and our AI builds a sample ad in our own style, right on this page, usually in 1–3 minutes. One free sample per email.</p>
+</div>
+
+<section style="padding-top:0;">
+  <div class="section-inner">
+    <div class="step-row">
+      <div class="card">
+        <div class="step-num">STEP 1</div>
+        <h3 style="margin-bottom:0.5rem;">Your Details</h3>
+        <p style="color:var(--gray-300); font-size:0.9rem;">Location, the service you want advertised, and any key info you want featured.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">STEP 2</div>
+        <h3 style="margin-bottom:0.5rem;">Upload A Photo</h3>
+        <p style="color:var(--gray-300); font-size:0.9rem;">One image of your work, product, or business.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">STEP 3</div>
+        <h3 style="margin-bottom:0.5rem;">Get Your Sample Ad</h3>
+        <p style="color:var(--gray-300); font-size:0.9rem;">AI builds it in our ad style right here — usually in 1–3 minutes.</p>
+      </div>
+    </div>
+
+    <div class="card try-card">
+      <div class="limit-pill">🔒 Limited to 1 free sample per email</div>
+
+      <form id="sample-form">
+        <label for="business">Business Name *</label>
+        <input type="text" id="business" name="business" required placeholder="e.g. TJ Marketing Ads">
+
+        <label for="email">Email *</label>
+        <input type="email" id="email" name="email" required placeholder="you@email.com">
+
+        <label for="location">Location *</label>
+        <input type="text" id="location" name="location" required placeholder="e.g. Vacaville, CA">
+
+        <label for="service">Service You Want Advertised *</label>
+        <input type="text" id="service" name="service" required placeholder="e.g. Marketing services">
+
+        <label for="colors">Business Colors</label>
+        <input type="text" id="colors" name="colors" placeholder="e.g. Navy blue and gold">
+
+        <label for="focus">What Should Your Ad Focus On? *</label>
+        <textarea id="focus" name="focus" required rows="3" style="min-height:0; resize:none;" placeholder="e.g. My Reviews, My Local Area, My Services, My Service/Product in the Image"></textarea>
+
+        <label for="info">1–2 Key Info About Your Business</label>
+        <textarea id="info" name="info" placeholder="e.g. 20% off, free quotes, 10+ years experience, 50+ 5-star reviews"></textarea>
+
+        <label for="photo">Upload A Photo *</label>
+        <div class="upload-box" id="upload-box">
+          <span class="plus-sign">+</span>
+          <span class="plus-label">Upload Photo</span>
+          <img id="file-preview-img" alt="Preview of uploaded photo" draggable="false">
+          <div class="load-overlay">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 120 120"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7eb0ff"/><stop offset="100%" stop-color="#0866ff"/></linearGradient></defs>
+                <circle class="ring-track" cx="60" cy="60" r="52"/><circle class="ring-bar" id="ring-bar" cx="60" cy="60" r="52"/></svg>
+              <div class="ring-spin"></div>
+              <div class="ring-pct" id="ring-pct">0%</div>
+            </div>
+            <div class="load-label" id="load-label">Building your ad…</div>
+          </div>
+        </div>
+        <div class="upload-hint">Click the box to choose a photo — click again to change it</div>
+        <div id="upload-debug" style="font-size:0.7rem; color:var(--gray-500); text-align:center; margin-top:0.35rem; word-break:break-word;"></div>
+        <input type="file" id="photo" accept="image/*,.heic,.heif" required style="position:absolute; left:-9999px; opacity:0; width:1px; height:1px;">
+        <input type="text" name="website" id="website-hp" style="position:absolute; left:-9999px; opacity:0; height:0;" tabindex="-1" autocomplete="off">
+
+        <button type="submit" class="btn-primary submit-btn" id="submit-btn" style="margin-top:1.75rem; width:100%;">Get My Sample Ad</button>
+      </form>
+
+      <div class="status-msg status-generating" id="status-generating" style="display:none; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: var(--gray-300);">⏳ Usually takes 1–3 minutes — keep this page open.</div>
+      <div class="status-msg status-ok" id="status-ok">
+        <div>✅ Here's your sample ad! Want ads like this running for your business? <a href="#" data-book="audit" style="color:var(--blue-light); font-weight:700; text-decoration:underline;">Book a free meeting</a>.</div>
+      </div>
+      <div class="status-msg status-pending" id="status-pending" style="background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.35); color: var(--blue-light);">⏳ We're finishing your ad — it'll land in your email within 24–48 hours.</div>
+      <div class="status-msg status-dupe" id="status-dupe">⚠️ That email has already claimed its free sample ad. Only one per email — but you can <a href="#" data-book="audit" style="color:var(--gold); text-decoration:underline;">book a free meeting</a> for the real thing.</div>
+      <div class="status-msg status-err" id="status-err">Something went wrong submitting your request. Please try again in a moment.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1.5rem; align-items:center;">
+    <div>
+      <div class="nav-logo" style="margin-bottom:0.6rem;">TJ<span>Marketing</span></div>
+      <div class="foot-copy">© 2026 TJ Marketing Ads. All rights reserved.</div>
+      <div class="foot-contact" style="margin-top:0.5rem; font-size:0.82rem; color:var(--gray-300);">
+        <a href="mailto:tjmarketingleads@gmail.com" style="color:var(--gray-300);">tjmarketingleads@gmail.com</a>
+        &nbsp;&middot;&nbsp;
+        <a href="tel:+17077615360" style="color:var(--gray-300);">(707) 761-5360</a>
+      </div>
+    </div>
+    <div class="foot-social">
+      <a href="https://www.tiktok.com/@tjmarketingads" target="_blank" rel="noopener" aria-label="TikTok"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></a>
+      <a href="https://www.instagram.com/tj.marketingads/" target="_blank" rel="noopener" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 2 .3 2.5.5a5 5 0 011.8 1.2 5 5 0 011.2 1.8c.2.5.4 1.3.5 2.5.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.3 2-.5 2.5a5 5 0 01-1.2 1.8 5 5 0 01-1.8 1.2c-.5.2-1.3.4-2.5.5-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-2-.3-2.5-.5a5 5 0 01-1.8-1.2 5 5 0 01-1.2-1.8c-.2-.5-.4-1.3-.5-2.5C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.9c.1-1.2.3-2 .5-2.5a5 5 0 011.2-1.8A5 5 0 015.8 2.6c.5-.2 1.3-.4 2.5-.5C9.6 2.2 10 2.2 12 2.2zm0 3.1a6.7 6.7 0 100 13.4 6.7 6.7 0 000-13.4zm0 11a4.3 4.3 0 110-8.6 4.3 4.3 0 010 8.6zm7-11.2a1.6 1.6 0 11-3.1 0 1.6 1.6 0 013.1 0z"/></svg></a>
+      <a href="https://www.youtube.com/@TJMarketing" target="_blank" rel="noopener" aria-label="YouTube"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 7.2s-.23-1.64-.94-2.36c-.9-.95-1.9-.95-2.36-1.01C16.9 3.5 12 3.5 12 3.5h-.01s-4.89 0-8.2.33c-.46.06-1.46.06-2.36 1.01C.72 5.56.5 7.2.5 7.2S.25 9.12.25 11.05v1.8c0 1.93.25 3.85.25 3.85s.23 1.64.93 2.36c.9.96 2.08.93 2.6 1.03 1.89.18 8.02.35 8.02.35s4.9-.01 8.2-.34c.46-.06 1.46-.06 2.36-1.01.71-.72.94-2.36.94-2.36s.25-1.92.25-3.85v-1.8c0-1.93-.25-3.85-.25-3.85zM9.7 14.86V8.44l6.16 3.22-6.16 3.2z"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  var BOOKING = { audit: "https://calendly.com/tjmarketingleads/1hour", client: "https://calendly.com/tjmarketingleads/1hour" };
+  document.querySelectorAll('[data-book]').forEach(function (el) {
+    var key = el.getAttribute('data-book');
+    if (BOOKING[key]) { el.href = BOOKING[key]; el.target = "_blank"; el.rel = "noopener"; }
+  });
+
+  // ⚠️ Replace with your deployed Sample Ad Apps Script Web App URL (see sample-ad-setup.md)
+  var SAMPLE_AD_API = "https://script.google.com/macros/s/AKfycbw4b2zyE1imsZnp4KidjsN7GEWtHGSaKJwaoKwa6Oubm0eXwkXGL9_HKVyjJ8CwQDzWGQ/exec";
+
+
+  var fileInput = document.getElementById('photo');
+  var uploadBox = document.getElementById('upload-box');
+  var previewImg = document.getElementById('file-preview-img');
+  var compressedBase64 = '';
+  var compressedMime = 'image/jpeg';
+
+  uploadBox.addEventListener('click', function () {
+    if (uploadBox.classList.contains('busy') || uploadBox.classList.contains('result')) return;
+    fileInput.click();
+  });
+  ['contextmenu', 'dragstart'].forEach(function (ev) {
+    uploadBox.addEventListener(ev, function (e) { if (uploadBox.classList.contains('result')) e.preventDefault(); });
+  });
+
+  var uploadHint = document.querySelector('.upload-hint');
+  var defaultHint = uploadHint ? uploadHint.textContent : '';
+  function setHint(t, isErr) { if (!uploadHint) return; uploadHint.textContent = t; uploadHint.style.color = isErr ? '#ff8b8b' : ''; }
+
+  function isHeic(file) {
+    return /hei[cf]/i.test(file.type || '') || /\.(heic|heif)$/i.test(file.name || '');
+  }
+
+  function loadScript(src, globalName) {
+    return new Promise(function (resolve, reject) {
+      if (window[globalName]) return resolve(window[globalName]);
+      var sc = document.createElement('script');
+      sc.src = src;
+      sc.onload = function () { window[globalName] ? resolve(window[globalName]) : reject(new Error('missing ' + globalName)); };
+      sc.onerror = reject;
+      document.head.appendChild(sc);
+    });
+  }
+
+  // Newer converter first (handles current iPhone photos), older one as backup.
+  var convErrors = [];
+  function noteErr(stage) { return function (e) { convErrors.push(stage + ': ' + ((e && (e.message || e.code)) || e)); throw e; }; }
+
+  function heicToJpeg(file) {
+    return loadScript('heic-to.js', 'HeicTo')
+      .then(function (H) {
+        var fn = (typeof H === 'function') ? H : (H.heicTo || H.HeicTo);
+        return fn({ blob: file, type: 'image/jpeg', quality: 0.85 });
+      })
+      .catch(noteErr('heic-to'))
+      .catch(function () {
+        return loadScript('heic2any.min.js', 'heic2any').then(function (h) {
+          return h({ blob: file, toType: 'image/jpeg', quality: 0.85 });
+        }).then(function (out) { return Array.isArray(out) ? out[0] : out; }).catch(noteErr('heic2any'));
+      });
+  }
+
+  // Draw any decodable image blob onto a canvas, shrink it, and keep it as JPEG.
+  function processBlob(blob) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () {
+        var maxDim = 1000;
+        var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+      img.src = url;
+    });
+  }
+
+  function useDataUrl(dataUrl) {
+    compressedBase64 = dataUrl.split(',')[1];
+    compressedMime = 'image/jpeg';
+    previewImg.src = dataUrl;
+    uploadBox.classList.add('has-image');
+    setHint(defaultHint, false);
+  }
+
+  function convertHeicThenProcess(file) {
+    setHint('Converting iPhone photo…', false);
+    return heicToJpeg(file).then(processBlob);
+  }
+
+  fileInput.addEventListener('change', function () {
+    var file = fileInput.files[0];
+    if (!file) return;
+    compressedBase64 = '';
+    convErrors = [];
+    var job = isHeic(file)
+      ? convertHeicThenProcess(file).catch(function () { return processBlob(file); })   // Safari can decode HEIC natively
+      : processBlob(file).catch(function () { return convertHeicThenProcess(file); }); // mislabeled HEIC fallback
+    job.then(useDataUrl).catch(function (e) {
+      uploadBox.classList.remove('has-image');
+      setHint("That photo couldn't be read. Try a JPG or PNG, or take a screenshot of the photo and upload that.", true);
+      var d = document.getElementById('upload-debug');
+      if (d) d.textContent = 'Details (v3): ' + file.name + ' · ' + (file.type || 'no type') + ' · ' +
+        Math.round(file.size / 1024) + 'KB · ' + (convErrors.join(' | ') || ((e && e.message) || 'decode failed'));
+    });
+  });
+
+  var form = document.getElementById('sample-form');
+  var submitBtn = document.getElementById('submit-btn');
+  var statusGenerating = document.getElementById('status-generating');
+  var statusOk = document.getElementById('status-ok');
+  var statusPending = document.getElementById('status-pending');
+  var statusDupe = document.getElementById('status-dupe');
+  var statusErr = document.getElementById('status-err');
+  var allStatus = [statusGenerating, statusOk, statusPending, statusDupe, statusErr];
+
+  // ---- progress ring ----
+  var ringBar = document.getElementById('ring-bar');
+  var ringPct = document.getElementById('ring-pct');
+  var loadLabel = document.getElementById('load-label');
+  var CIRC = 2 * Math.PI * 52;
+  ringBar.style.strokeDasharray = CIRC;
+  function setPct(p) { ringBar.style.strokeDashoffset = CIRC * (1 - p / 100); ringPct.textContent = Math.floor(p) + '%'; }
+  var progTimer = null;
+  var LABELS = [[0, 'Uploading your photo…'], [8, 'Writing your headline…'], [30, 'Designing the layout…'], [60, 'Adding finishing touches…'], [85, 'Almost there…']];
+  function startProgress() {
+    var t0 = Date.now(); setPct(0);
+    progTimer = setInterval(function () {
+      var sec = (Date.now() - t0) / 1000;
+      var p = Math.min(96, 96 * (1 - Math.exp(-sec / 65))); // eases toward 96% while we wait
+      setPct(p);
+      for (var i = LABELS.length - 1; i >= 0; i--) if (p >= LABELS[i][0]) { loadLabel.textContent = LABELS[i][1]; break; }
+    }, 200);
+  }
+  function stopProgress() { clearInterval(progTimer); }
+
+  function lockForm(on) {
+    form.querySelectorAll('input, textarea, button, select').forEach(function (el) { el.disabled = on; });
+  }
+
+  function resetAfterError(msg) {
+    stopProgress();
+    uploadBox.classList.remove('busy');
+    lockForm(false);
+    submitBtn.textContent = 'Get My Sample Ad';
+    statusGenerating.style.display = 'none';
+    if (msg) { statusErr.textContent = msg; statusErr.style.display = 'block'; }
+  }
+
+  // Draw the finished ad on a canvas with a watermark baked into the pixels.
+  function showResult(dataUrl) {
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      var ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      var fs = Math.round(c.width / 16);
+      ctx.save();
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate(-Math.PI / 6);
+      ctx.font = '800 ' + fs + 'px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.07)';
+      ctx.lineWidth = Math.max(1, fs / 24);
+      var stepY = fs * 6.5, span = Math.max(c.width, c.height) * 0.75;
+      for (var y = -span; y <= span; y += stepY) {
+        ctx.strokeText('SAMPLE · TJ MARKETING ADS', 0, y);
+        ctx.fillText('SAMPLE · TJ MARKETING ADS', 0, y);
+      }
+      ctx.restore();
+      uploadBox.querySelectorAll('canvas, .shield').forEach(function (n) { n.remove(); });
+      uploadBox.appendChild(c);
+      var shield = document.createElement('div'); shield.className = 'shield'; uploadBox.appendChild(shield);
+      uploadBox.classList.remove('busy');
+      uploadBox.classList.add('result');
+      // hide the rest of the form so the ad is the focus
+      Array.prototype.forEach.call(form.children, function (el) { if (el !== uploadBox) el.style.display = 'none'; });
+      statusGenerating.style.display = 'none';
+      statusOk.style.display = 'block';
+      uploadBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    img.src = dataUrl;
+  }
+
+  function pollJob(token, t0) {
+    if (Date.now() - t0 > 12 * 60 * 1000) {
+      stopProgress();
+      uploadBox.classList.remove('busy');
+      statusGenerating.style.display = 'none';
+      statusPending.textContent = '⏳ Your ad is taking longer than usual — we’ll reach out at your email when it’s ready.';
+      statusPending.style.display = 'block';
+      return;
+    }
+    fetch(SAMPLE_AD_API + '?token=' + encodeURIComponent(token))
+      .then(function (res) { return res.json(); })
+      .then(function (d) {
+        if (d.status === 'done' && d.image) {
+          stopProgress(); setPct(100); loadLabel.textContent = 'Done!';
+          setTimeout(function () { showResult(d.image); }, 450);
+        } else if (d.status === 'failed') {
+          stopProgress();
+          uploadBox.classList.remove('busy');
+          statusGenerating.style.display = 'none';
+          statusPending.textContent = '⏳ ' + (d.message || 'We’ll reach out at your email shortly.');
+          statusPending.style.display = 'block';
+        } else if (d.status === 'error') {
+          resetAfterError(d.message || 'Something went wrong. Please try again.');
+        } else {
+          setTimeout(function () { pollJob(token, t0); }, 4000);
+        }
+      })
+      .catch(function () { setTimeout(function () { pollJob(token, t0); }, 5000); });
+  }
+
+  form.addEventListener('submit', function (evt) {
+    evt.preventDefault();
+    allStatus.forEach(function (el) { el.style.display = 'none'; });
+
+    if (!compressedBase64) {
+      statusErr.textContent = 'Please upload a photo first.';
+      statusErr.style.display = 'block';
+      return;
+    }
+
+    var body = new URLSearchParams({
+      business: document.getElementById('business').value,
+      colors: document.getElementById('colors').value,
+      focus: document.getElementById('focus').value,
+      email: document.getElementById('email').value,
+      location: document.getElementById('location').value,
+      service: document.getElementById('service').value,
+      info: document.getElementById('info').value,
+      website: document.getElementById('website-hp').value, // honeypot — stays empty for real visitors
+      imageBase64: compressedBase64,
+      imageMime: compressedMime
+    });
+
+    lockForm(true);
+    submitBtn.textContent = 'Generating…';
+    uploadBox.classList.add('busy');
+    uploadBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    statusGenerating.style.display = 'block';
+    startProgress();
+
+    fetch(SAMPLE_AD_API, { method: 'POST', body: body })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data.status === 'started' && data.token) {
+          pollJob(data.token, Date.now());
+        } else if (data.status === 'duplicate') {
+          resetAfterError('');
+          statusDupe.style.display = 'block';
+        } else if (data.status === 'failed') {
+          stopProgress();
+          uploadBox.classList.remove('busy');
+          statusGenerating.style.display = 'none';
+          statusPending.textContent = '⏳ ' + (data.message || 'We’ll reach out at your email shortly.');
+          statusPending.style.display = 'block';
+        } else {
+          resetAfterError(data.message || 'Something went wrong. Please try again.');
+        }
+      })
+      .catch(function () { resetAfterError('Something went wrong submitting your request. Please try again in a moment.'); });
+  });
+</script>
+<script src="nav.js"></script>
+</body>
+</html>
